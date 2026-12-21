@@ -1,111 +1,67 @@
-# 📊 HR Analytics & Employee Performance Analysis
+# 📊 HR Analytics: Employee Attrition & Performance Analysis
 
-An end-to-end data preprocessing, exploratory analysis, correlation mapping, and metric visualization pipeline built in Python to clean an HR dataset (`1,480 × 38`), resolve missing values and duplicate records, and evaluate core **Employee Performance** and **HR Metrics**.
-
----
-
-## 📌 Key Project Indicators
-
-| Metric / Indicator | Value | Details |
-| :--- | :--- | :--- |
-| **Raw Dataset Dimensions** | `1,480` rows × `38` columns | `25` integer, `12` object (text), and `1` float column |
-| **Cleaned Dataset Dimensions** | `1,470` rows × `38` columns | `100%` complete with `0` missing values and `0` duplicate `EmpID` records |
-| **Categorical Features Encoded** | `12` columns | Converted via `LabelEncoder` for numerical analysis and modeling |
-| **Numerical Features Scaled** | `5` columns | Normalized via `StandardScaler` ($\mu = 0, \sigma = 1$) |
-| **Missing Values Resolved** | `57` null entries | Imputed in `YearsWithCurrManager` using the column median (`3.0`) |
-| **Duplicate Records Removed** | `10` rows total | `7` exact duplicate row pairs removed (`1,473` rows), followed by `3` additional duplicate `EmpID` records (`1,470` unique employees) |
-| **Employee Performance Subset** | `10` features | Overall mean index (`tot_Emp_performance`): **`3.4992`** (Top driver: `PercentSalaryHike` at `15.21%`) |
-| **HR Metrics Subset** | `22` features | Overall mean index (`tot_HR_Metrics`): **`5.3774`** (Top drivers: `Age` at `36.92 yrs`, `PercentSalaryHike` at `15.21%`, `TotalWorkingYears` at `11.28 yrs`) |
+## 📌 Project Overview
+This project delivers an end-to-end **HR Analytics pipeline** combining **Python** for data preprocessing and exploratory data analysis (EDA) with **Microsoft Power BI** for interactive dashboarding and **DAX** modeling. The objective is to identify key drivers of employee attrition, analyze workforce demographics, and evaluate compensation, tenure, and job satisfaction metrics to support data-driven retention strategies.
 
 ---
 
-## 🛠️ Step-by-Step Methodology
-
-### 1. Environment Setup & Exploratory Data Analysis (EDA)
-* **Unrestricted Column Visibility:** Configured `pd.set_option('display.max_columns', None)` to inspect all 38 features without horizontal truncation in Google Colab.
-* **Data Profiling:** Executed `df.head(10)`, `df.info()`, `df.shape`, and `df.describe()` on `HR_Analytics.csv` to audit feature distributions, identify zero-variance columns (`EmployeeCount = 1`, `StandardHours = 80`), and detect wide scale disparities (e.g., `MonthlyIncome` ranging from `1,009` to `19,999` vs. rating scales of `1–4`).
-
-### 2. Categorical-to-Numerical Encoding
-* **Technique:** Applied `sklearn.preprocessing.LabelEncoder` iteratively across all **12 categorical (`object`) columns** to enable quantitative aggregation and machine learning compatibility:
-  * `EmpID`, `AgeGroup`, `Attrition`, `BusinessTravel`, `Department`, `EducationField`
-  * `Gender`, `JobRole`, `MaritalStatus`, `SalarySlab`, `Over18`, `OverTime`
-
-### 3. Feature Standardization (Scaling)
-* **Technique:** Applied `sklearn.preprocessing.StandardScaler` ($z = \frac{x - \mu}{\sigma}$) to normalize continuous and high-cardinality identifier columns spanning wide numerical ranges:
-  * **Standardized Features (5 Columns):** `EmpID`, `DailyRate`, `EmployeeNumber`, `MonthlyIncome`, and `MonthlyRate`.
-
-### 4. Missing Value Identification & Imputation
-* **Audit:** Verified null counts across all 38 columns using `df.isnull().sum()`.
-* **Finding:** `37` columns contained zero missing values, while **`YearsWithCurrManager`** had **57 missing (`NaN`) values** (`1,423` non-null entries).
-* **Resolution:** Imputed all missing entries using the column median (`3.0`) via `.fillna(df['YearsWithCurrManager'].median())`, preserving full dataset sample size without introducing outlier skew.
-
-### 5. Duplicate Detection & Removal
-* **Exact Row Deduplication:** Identified **14 exact duplicate rows (7 duplicate pairs)** at indices `(210, 211)`, `(327, 328)`, `(457, 458)`, `(654, 655)`, `(952, 954)`, `(1304, 1305)`, and `(1335, 1336)` using `df[df.duplicated(keep=False)]`, producing `clean_duplicates` (`1,473 × 38`).
-* **Primary Key (`EmpID`) Deduplication:** Executed `df.drop_duplicates(subset=['EmpID'], keep='first').reset_index(drop=True)` to enforce one unique record per employee, resulting in **`1,470` unique employee records**.
-
-### 6. Feature Grouping, Aggregation & Visual Analytics
-* **Employee Performance Evaluation (`Employee_performance`):**
-  * Selected **10 performance indicators**: `PercentSalaryHike`, `JobInvolvement`, `TrainingTimesLastYear`, `OverTime`, `YearsInCurrentRole`, `YearsSinceLastPromotion`, `JobLevel`, `MonthlyIncome`, `JobSatisfaction`, and `WorkLifeBalance`.
-  * Computed feature-level means (`Emp_performance`) and overall composite score (`tot_Emp_performance = 3.4992`), summarized in a `Performance Rate` table, and visualized via a Seaborn bar plot (`"Employee Performance"`) and correlation heatmap (`"Employee Performance Correlation"`).
-* **HR Metrics Evaluation (`HR_metrics`):**
-  * Selected **22 organizational indicators**: `OverTime`, `BusinessTravel`, `WorkLifeBalance`, `DistanceFromHome`, `MonthlyIncome`, `StockOptionLevel`, `PercentSalaryHike`, `TotalWorkingYears`, `YearsAtCompany`, `YearsInCurrentRole`, `YearsWithCurrManager`, `YearsSinceLastPromotion`, `NumCompaniesWorked`, `JobSatisfaction`, `EnvironmentSatisfaction`, `RelationshipSatisfaction`, `JobInvolvement`, `Age`, `MaritalStatus`, `Department`, `JobRole`, and `EducationField`.
-  * Computed feature-level means (`HR_Metrics`) and overall composite score (`tot_HR_Metrics = 5.3774`), summarized in a `Metrics Rate` table, and visualized via a wide Seaborn bar plot (`"HR Metrics View"`) and correlation heatmap (`"HR Metrics Correlation"`).
-* **Cross-Correlation Analysis:** Built a `10 × 22` cross-correlation matrix (`cross_corr`) comparing `Employee_performance` against `HR_metrics` and rendered a joint heatmap (`"Correlation between Employee Performance and HR Metrics"`) to highlight interdependencies across compensation, tenure, satisfaction, and workload.
+## 📂 Repository Structure
+```text
+├── HR_Analytics.csv                  # Raw dataset (1,480 records, 38 features)
+├── cleaned_HR_Analytics.csv          # Cleaned dataset prepared for Power BI & DAX modeling (1,473 unique records)
+├── HR_Analytics_Preprocessing.ipynb  # Python script for data cleaning, encoding, scaling, and correlation analysis
+├── HR_Analytics_Dashboard.pbix       # Interactive Power BI dashboard with custom DAX measures
+└── README.md                         # Project documentation
+```
 
 ---
 
-## 📈 Key Statistical Highlights (Post-Cleaning, $N = 1,470$)
-
-| Feature | Mean Value | Interpretation |
-| :--- | :--- | :--- |
-| **`Age`** | `36.92` | Average workforce age is ~37 years |
-| **`PercentSalaryHike`** | `15.21%` | Average annual salary increment across employees |
-| **`TotalWorkingYears`** | `11.28` | Average total career experience |
-| **`DistanceFromHome`** | `9.19` | Average commute distance |
-| **`YearsAtCompany`** | `7.01` | Average organizational tenure |
-| **`YearsInCurrentRole`** | `4.23` | Average time spent in current position |
-| **`YearsWithCurrManager`** | `4.08` | Average reporting duration with current manager |
-| **`TrainingTimesLastYear`** | `2.80` | Average training sessions attended per employee |
-| **`WorkLifeBalance`** | `2.76` | Mean rating on a `1–4` scale |
-| **`JobInvolvement`** | `2.73` | Mean rating on a `1–4` scale |
-| **`JobSatisfaction`** | `2.73` | Mean rating on a `1–4` scale |
-| **`EnvironmentSatisfaction`** | `2.72` | Mean rating on a `1–4` scale |
-| **`RelationshipSatisfaction`** | `2.71` | Mean rating on a `1–4` scale |
-| **`YearsSinceLastPromotion`** | `2.19` | Average years elapsed since last promotion |
-| **`OverTime`** | `0.283` | ~28.3% of employees work overtime |
+## 🛠️ Tech Stack & Tools
+* **Programming & Data Manipulation:** Python (`Pandas`, `Scikit-Learn`)
+* **Data Visualization (Python):** `Matplotlib`, `Seaborn`
+* **Business Intelligence & Modeling:** Microsoft Power BI, Power Query, DAX (Data Analysis Expressions)
+* **Development Environment:** Google Colab / Jupyter Notebook
 
 ---
 
-## 💻 Tech Stack
+## 🔄 End-to-End Workflow
 
-* **Language:** Python 3
-* **Environment:** Google Colab (GPU T4 runtime)
-* **Data Manipulation:** `pandas`
-* **Preprocessing:** `scikit-learn` (`LabelEncoder`, `StandardScaler`)
-* **Data Visualization:** `matplotlib`, `seaborn`
+### 1. Data Preprocessing & Cleaning (Python)
+Using `HR_Analytics.csv` (1,480 rows × 38 columns), the following preprocessing pipeline was executed:
+* **Missing Value Imputation:** Identified **57 missing values** in `YearsWithCurrManager` and imputed them using the **median** to preserve distribution integrity.
+* **Deduplication:** Detected 7 duplicate employee records and removed duplicates based on `EmpID`, resulting in **1,473 unique employee records**.
+* **Feature Engineering & Transformation (for ML/Statistical Analysis):**
+  * Applied `LabelEncoder` across 12 categorical features (`EmpID`, `AgeGroup`, `Attrition`, `BusinessTravel`, `Department`, `EducationField`, `Gender`, `JobRole`, `MaritalStatus`, `SalarySlab`, `Over18`, `OverTime`).
+  * Standardized continuous numerical features (`EmpID`, `DailyRate`, `EmployeeNumber`, `MonthlyIncome`, `MonthlyRate`) using `StandardScaler`.
+* **Clean Export for BI:** Exported an unencoded, human-readable clean dataset (`cleaned_HR_Analytics.csv`) with duplicates removed and missing manager tenure resolved for seamless Power BI reporting.
 
----
+### 2. Exploratory Data Analysis (Python)
+* Segmented features into two analytical groups: **Employee Performance** (10 key indicators) and **HR Metrics** (22 key indicators).
+* Generated summary statistics, mean distribution bar plots, and **Pearson correlation heatmaps** (`Seaborn`) to examine relationships between salary hikes, job involvement, overtime, tenure, and satisfaction scores.
 
-## 🚀 Getting Started
-
-1. **Clone the repository:**
-   ```bash
-   git clone <your-repository-url>
-   cd <your-repository-folder>
-   ```
-2. **Install required dependencies:**
-   ```bash
-   pip install pandas scikit-learn matplotlib seaborn
-   ```
-3. **Run the notebook:**
-   * Open the `.ipynb` notebook in **Google Colab** or **Jupyter Notebook**.
-   * Place `HR_Analytics.csv` in `/content/HR_Analytics.csv` (or update the file path in cell 2).
-   * Run all cells sequentially to reproduce the cleaned dataset, summary tables, bar charts, and correlation heatmaps.
+### 3. Power BI Data Modeling & DAX Operations
+Built an interactive Power BI report (`HR_Analytics_Dashboard.pbix`) featuring custom DAX measures and multi-dimensional slicing:
+* **Key DAX Indicators:**
+  * `Total Employees` – Distinct count of active and attrited employee records
+  * `Attrition Count` – Total number of employees who left the organization (`Attrition = "Yes"`)
+  * `Active Employees` – Retained workforce count (`Attrition = "No"`)
+  * `Attrition Rate (%)` – Dynamic percentage ratio of attrition against total headcount
+  * `Average Monthly Income`, `Average Age`, and `Average Tenure` across departments and job roles
 
 ---
 
-## 🔮 Future Enhancements
+## 📈 Key HR Indicators & Dimensions Analyzed
+* **Workforce Demographics:** Age Groups (`18-25`, `26-35`, `36-45`, `46-55`, `55+`), Gender, Marital Status, and Education Field.
+* **Organizational Structure:** Department (`Research & Development`, `Sales`, `Human Resources`), Job Role, and Job Level.
+* **Compensation & Workload:** Monthly Income, Salary Slabs (`Upto 5k`, `5k-10k`, `10k-15k`, `15k+`), Percent Salary Hike, Stock Option Level, and OverTime.
+* **Engagement & Tenure:** Job Satisfaction, Environment Satisfaction, Relationship Satisfaction, Work-Life Balance, Years at Company, Years in Current Role, Years Since Last Promotion, and Years With Current Manager.
 
-* **Drop Zero-Variance & Identifier Columns:** Exclude constant or ID columns (`EmpID`, `EmployeeNumber`, `EmployeeCount`, `StandardHours`, `Over18`) before training predictive models.
-* **Leak-Safe Train/Test Preprocessing:** Fit `StandardScaler` exclusively on training splits (`X_train`) before transforming validation/test splits (`X_test`).
-* **Predictive Attrition Modeling:** Train and evaluate classification models (Logistic Regression, Random Forest, XGBoost) targeting **`Attrition`** to quantify key retention drivers.
+---
+
+## 🚀 How to Run This Project
+1. **Python Notebook:**
+   * Open `HR_Analytics_Preprocessing.ipynb` in Google Colab or Jupyter Notebook.
+   * Place `HR_Analytics.csv` in the working directory and run all cells to reproduce the cleaning steps, statistical summaries, and correlation heatmaps.
+2. **Power BI Dashboard:**
+   * Open `HR_Analytics_Dashboard.pbix` in **Microsoft Power BI Desktop**.
+   * Refresh the data source pointing to `cleaned_HR_Analytics.csv` if needed to explore interactive filters and DAX KPIs.
